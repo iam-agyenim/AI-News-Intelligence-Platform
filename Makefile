@@ -1,7 +1,7 @@
 # AI News Intelligence Platform — common tasks (run from the repo root)
 PY := Back-end/.venv/bin/python
 
-.PHONY: setup setup-transformers api web dev build serve test bbc lint
+.PHONY: setup setup-transformers api web dev build serve test bbc rss evaluate charts lint
 
 setup:            ## create venv, install backend + frontend deps, download NLP data
 	python3 -m venv Back-end/.venv
@@ -31,3 +31,14 @@ test:             ## backend tests + frontend type-check/lint
 
 bbc:              ## download the BBC News dataset and replace the sample data with it
 	cd Back-end && .venv/bin/python -m scripts.download_bbc && .venv/bin/python -m scripts.ingest --bbc datasets/bbc --reset
+
+rss:              ## pull the latest stories from the BBC section RSS feeds and analyze them
+	cd Back-end && .venv/bin/python -m scripts.ingest_rss
+
+evaluate:         ## re-run all evaluations (needs datasets/bbc from `make bbc`, plus network)
+	cd Back-end && .venv/bin/python -m scripts.evaluate_classifiers
+	cd Back-end && .venv/bin/python -m scripts.evaluate_sentiment
+	cd Back-end && .venv/bin/python -m scripts.evaluate_rss_drift
+
+charts:           ## redraw docs/images/*.png from docs/results/*.json (needs matplotlib)
+	$(PY) scripts/make_readme_charts.py
