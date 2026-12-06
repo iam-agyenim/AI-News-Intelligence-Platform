@@ -206,9 +206,9 @@ def rss_drift_chart():
     ax.set_xlabel("Predicted category")
     ax.set_ylabel("BBC RSS section")
     plt.setp(ax.get_xticklabels(), rotation=30, ha="right")
-    ax.set_title(f"{d['models'][d['best_model']]['name']} trained on 2004-05 BBC, tested on live RSS ({d['fetched_on']})\n"
-                 f"{d['n_items']} items, accuracy {d['accuracy']:.1%}, macro F1 {d['f1_macro']:.2f}",
-                 fontsize=11)
+    ax.set_title(f"{d['models'][d['best_model']]['name']} trained on 2004-05 BBC articles\n"
+                 f"tested on {d['n_items']} live BBC RSS items ({d['fetched_on']})\n"
+                 f"accuracy {d['accuracy']:.1%}, macro F1 {d['f1_macro']:.2f}", fontsize=11)
     _save(fig, "rss_drift_confusion.png")
 
     # accuracy on three test sets: full BBC articles, BBC cut to RSS length, live RSS
