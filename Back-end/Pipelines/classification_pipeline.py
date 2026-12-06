@@ -31,7 +31,7 @@ _lock = Lock()
 _models: dict[str, Pipeline] = {}
 
 
-def _build(name: str) -> Pipeline:
+def build_model(name: str) -> Pipeline:
     vec = TfidfVectorizer(
         preprocessor=clean_text, stop_words="english", ngram_range=(1, 2),
         min_df=1, max_df=0.9, sublinear_tf=True,
@@ -60,7 +60,7 @@ def train(texts: list[str], labels: list[str], test_size: float = 0.2, seed: int
     config.MODELS_DIR.mkdir(parents=True, exist_ok=True)
 
     for name in MODEL_NAMES:
-        model = _build(name).fit(x_train, y_train)
+        model = build_model(name).fit(x_train, y_train)
         pred = model.predict(x_test)
         results[name] = {
             "name": MODEL_NAMES[name],
@@ -69,7 +69,7 @@ def train(texts: list[str], labels: list[str], test_size: float = 0.2, seed: int
             "report": classification_report(y_test, pred, output_dict=True, zero_division=0),
             "confusion_matrix": confusion_matrix(y_test, pred, labels=classes).tolist(),
         }
-        final = _build(name).fit(texts, labels)
+        final = build_model(name).fit(texts, labels)
         joblib.dump(final, config.MODELS_DIR / f"{name}.joblib")
         log.info("%s: acc=%.3f f1=%.3f", name, results[name]["accuracy"], results[name]["f1_macro"])
 
