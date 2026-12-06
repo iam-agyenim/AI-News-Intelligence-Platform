@@ -249,6 +249,10 @@ AI-News-Intelligence-Platform/
 - The RSS endpoint fetches any http(s) URL it is given. That is fine for a local tool, but a public deployment would need an allow-list of feed hosts.
 - Folder names are inconsistent (`Back-end`, `Pipelines`, `Lemmatizer.py`). I left them alone for now because renaming them touches every import.
 
+How each step works, and why the thresholds are what they are, is in [LEARNING.md](LEARNING.md).
+
+Built with help from AI coding assistants.
+
 ## License
 
 [MIT](LICENSE)
