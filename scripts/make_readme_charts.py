@@ -206,10 +206,36 @@ def rss_drift_chart():
     ax.set_xlabel("Predicted category")
     ax.set_ylabel("BBC RSS section")
     plt.setp(ax.get_xticklabels(), rotation=30, ha="right")
-    ax.set_title(f"Live BBC headlines ({d['fetched_on']}), model trained on 2004-05\n"
+    ax.set_title(f"{d['models'][d['best_model']]['name']} trained on 2004-05 BBC, tested on live RSS ({d['fetched_on']})\n"
                  f"{d['n_items']} items, accuracy {d['accuracy']:.1%}, macro F1 {d['f1_macro']:.2f}",
                  fontsize=11)
     _save(fig, "rss_drift_confusion.png")
+
+    # accuracy on three test sets: full BBC articles, BBC cut to RSS length, live RSS
+    keys = list(d["models"])
+    names = [d["models"][k]["name"].replace("Support Vector Machine", "SVM (linear)") for k in keys]
+    sets = [("bbc_full", f"BBC 2004-05, full article (~{d['mean_words']['bbc_full']:.0f} words)", BLUE),
+            ("bbc_short", f"BBC 2004-05, headline + 1st sentence (~{d['mean_words']['bbc_short']:.0f})", ORANGE),
+            ("live_rss", f"Live BBC RSS, {d['fetched_on']} (~{d['mean_words']['live_rss']:.0f})", GRAY)]
+    fig, ax = plt.subplots(figsize=(7, 3.6))
+    x = np.arange(len(keys))
+    w = 0.26
+    for i, (k, label, color) in enumerate(sets):
+        vals = [d["models"][m][k]["accuracy"] for m in keys]
+        xs = x + (i - 1) * (w + 0.02)
+        ax.bar(xs, vals, w, color=color, label=label)
+        for xx, v in zip(xs, vals):
+            ax.text(xx, v + 0.015, f"{v:.0%}", ha="center", fontsize=8.5, color=MUTED)
+    ax.set_xticks(x, names)
+    ax.set_ylim(0, 1.08)
+    ax.set_yticks([0, 0.25, 0.5, 0.75, 1.0], ["0%", "25%", "50%", "75%", "100%"])
+    ax.set_ylabel("Accuracy")
+    ax.grid(axis="y", color=GRID)
+    ax.set_axisbelow(True)
+    ax.tick_params(axis="x", length=0)
+    ax.legend(frameon=False, fontsize=8.5, loc="upper center", bbox_to_anchor=(0.5, -0.12), ncol=1)
+    ax.set_title("Short text costs a little; live 2026 headlines cost much more")
+    _save(fig, "rss_drift_accuracy.png")
 
 
 if __name__ == "__main__":
