@@ -180,7 +180,7 @@ def sentiment_charts():
     # 6. neutral threshold sweep
     sw = d["threshold_sweep"]
     fig, ax = plt.subplots(figsize=(6.4, 3.2))
-    for m, color in zip(models, [BLUE, ORANGE, GRAY]):
+    for m, color in zip(sw["f1_macro"], [BLUE, ORANGE]):
         ax.plot(sw["thresholds"], sw["f1_macro"][m], color=color, lw=2, marker="o", ms=5, label=m)
     ax.axvline(d["app_threshold"], color=GRAY, lw=1, ls="--")
     ax.text(d["app_threshold"] + 0.008, ax.get_ylim()[0] + 0.01, "app default", fontsize=8.5, color=MUTED)
@@ -189,7 +189,7 @@ def sentiment_charts():
     ax.grid(color=GRID)
     ax.set_axisbelow(True)
     ax.legend(frameon=False)
-    ax.set_title("Effect of the neutral cut-off")
+    ax.set_title("Effect of the neutral cut-off (lexicon models)")
     _save(fig, "sentiment_threshold.png")
 
 

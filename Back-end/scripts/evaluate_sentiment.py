@@ -60,6 +60,26 @@ def label_at(score: float, threshold: float) -> str:
     return "neutral"
 
 
+def distilbert_scores(texts: list[str], batch_size: int = 32) -> list[dict]:
+    """Batch DistilBERT SST-2 with plain torch (avoids the numpy bridge, which breaks on
+    some torch/numpy combinations), then label with the app's own rule."""
+    import torch
+    from transformers import AutoModelForSequenceClassification, AutoTokenizer
+
+    name = config.TRANSFORMER_SENTIMENT_MODEL
+    tok = AutoTokenizer.from_pretrained(name)
+    model = AutoModelForSequenceClassification.from_pretrained(name).eval()
+    id2label = model.config.id2label
+    results = []
+    with torch.no_grad():
+        for i in range(0, len(texts), batch_size):
+            enc = tok(texts[i:i + batch_size], truncation=True, max_length=256, padding=True, return_tensors="pt")
+            probs = torch.softmax(model(**enc).logits, dim=-1)
+            conf, idx = probs.max(dim=-1)
+            results += [sp.transformer_result(id2label[int(k)], float(c)) for c, k in zip(conf, idx)]
+    return results
+
+
 def score_models(texts: list[str]) -> dict[str, dict]:
     """Return {model: {"scores": [...], "labels": [...]}} using the app's own functions."""
     out = {
@@ -72,9 +92,8 @@ def score_models(texts: list[str]) -> dict[str, dict]:
     except ImportError:
         print("transformers/torch not installed: skipping DistilBERT")
     else:
-        config.ENABLE_TRANSFORMERS = True
-        print("Scoring with DistilBERT (this can take a few minutes on CPU)…")
-        out["DistilBERT"] = [sp.transformer_sentiment(t) for t in texts]
+        print(f"Scoring with DistilBERT ({config.TRANSFORMER_SENTIMENT_MODEL}) on CPU…")
+        out["DistilBERT"] = distilbert_scores(texts)
     return {m: {"scores": [r["score"] for r in rs], "labels": [r["label"] for r in rs]} for m, rs in out.items()}
 
 
@@ -113,6 +132,16 @@ def main():
         r = per_model[m]
         print(f"{m:<12} accuracy {r['accuracy']:.3f}  macro F1 {r['f1_macro']:.3f}  predicted {r['predicted_counts']}")
 
+    # Fairer to binary models (SST-2 has no neutral class): on sentences humans called
+    # positive or negative, does the sign of the model's score match?
+    polar = [i for i, y in enumerate(human) if y != "neutral"]
+    for m in models:
+        hits = [(preds[m]["scores"][i] > 0) == (human[i] == "positive") for i in polar if preds[m]["scores"][i] != 0]
+        per_model[m]["polar_sign_accuracy"] = round(float(np.mean(hits)), 4)
+        per_model[m]["polar_zero_scores"] = sum(preds[m]["scores"][i] == 0 for i in polar)
+        print(f"{m:<12} sign accuracy on {len(polar)} positive/negative sentences: "
+              f"{per_model[m]['polar_sign_accuracy']:.3f} ({per_model[m]['polar_zero_scores']} scored exactly 0, skipped)")
+
     agreement = {}
     for a, b in combinations(models, 2):
         la, lb = preds[a]["labels"], preds[b]["labels"]
@@ -127,11 +156,12 @@ def main():
     print(f"All models agree on {len(all_agree) / len(texts):.1%} of sentences; "
           f"accuracy on those: {all_agree_acc:.3f}")
 
-    # Diagnostic: how the neutral cut-off changes macro F1. Tuned on the same data, so not a fair test score.
+    # Diagnostic: how the neutral cut-off changes macro F1 for the lexicon models (DistilBERT uses a
+    # confidence rule instead). Tuned on the same data, so not a fair test score.
     sweep = {
         m: [round(f1_score(human, [label_at(s, t) for s in preds[m]["scores"]], labels=LABELS, average="macro"), 4)
             for t in THRESHOLDS]
-        for m in models
+        for m in models if m != "DistilBERT"
     }
 
     out = {
@@ -141,6 +171,7 @@ def main():
         "label_counts": {c: human.count(c) for c in LABELS},
         "labels": LABELS,
         "app_threshold": sp.POS_THRESHOLD,
+        "n_polar": len(polar),
         "models": per_model,
         "pairwise_agreement": agreement,
         "all_models_agree": {"share": round(len(all_agree) / len(texts), 4),

@@ -1,6 +1,6 @@
 {
   "dataset": "Financial PhraseBank v1.0, Sentences_AllAgree (Malo et al., 2014)",
-  "generated_at": "2026-12-06T10:57:12+00:00",
+  "generated_at": "2026-12-06T11:27:24+00:00",
   "n_sentences": 2264,
   "label_counts": {
     "negative": 303,
@@ -13,6 +13,7 @@
     "positive"
   ],
   "app_threshold": 0.05,
+  "n_polar": 873,
   "models": {
     "TextBlob": {
       "accuracy": 0.5371,
@@ -43,7 +44,9 @@
           324,
           206
         ]
-      ]
+      ],
+      "polar_sign_accuracy": 0.787,
+      "polar_zero_scores": 413
     },
     "VADER": {
       "accuracy": 0.5711,
@@ -74,36 +77,71 @@
           112,
           420
         ]
-      ]
+      ],
+      "polar_sign_accuracy": 0.7151,
+      "polar_zero_scores": 185
     },
-    "Consensus": {
-      "accuracy": 0.5124,
-      "f1_macro": 0.463,
+    "DistilBERT": {
+      "accuracy": 0.3211,
+      "f1_macro": 0.3253,
       "f1_per_class": {
-        "negative": 0.3079,
-        "neutral": 0.5724,
-        "positive": 0.5088
+        "negative": 0.3995,
+        "neutral": 0.2162,
+        "positive": 0.3603
       },
       "predicted_counts": {
-        "negative": 301,
-        "neutral": 772,
-        "positive": 1191
+        "negative": 1189,
+        "neutral": 246,
+        "positive": 829
       },
       "confusion_matrix": [
         [
-          93,
-          75,
-          135
+          298,
+          4,
+          1
         ],
         [
-          164,
-          619,
-          608
+          638,
+          177,
+          576
         ],
         [
-          44,
-          78,
-          448
+          253,
+          65,
+          252
+        ]
+      ],
+      "polar_sign_accuracy": 0.6701,
+      "polar_zero_scores": 0
+    },
+    "Consensus": {
+      "accuracy": 0.519,
+      "f1_macro": 0.5028,
+      "f1_per_class": {
+        "negative": 0.4579,
+        "neutral": 0.5761,
+        "positive": 0.4744
+      },
+      "predicted_counts": {
+        "negative": 741,
+        "neutral": 765,
+        "positive": 758
+      },
+      "confusion_matrix": [
+        [
+          239,
+          45,
+          19
+        ],
+        [
+          346,
+          621,
+          424
+        ],
+        [
+          156,
+          99,
+          315
         ]
       ]
     }
@@ -112,11 +150,19 @@
     "TextBlob|VADER": {
       "percent": 0.4585,
       "cohen_kappa": 0.1026
+    },
+    "TextBlob|DistilBERT": {
+      "percent": 0.2615,
+      "cohen_kappa": 0.0338
+    },
+    "VADER|DistilBERT": {
+      "percent": 0.3021,
+      "cohen_kappa": 0.05
     }
   },
   "all_models_agree": {
-    "share": 0.4585,
-    "accuracy_when_agree": 0.7004
+    "share": 0.1201,
+    "accuracy_when_agree": 0.5993
   },
   "threshold_sweep": {
     "thresholds": [
