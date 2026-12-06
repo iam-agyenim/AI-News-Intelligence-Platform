@@ -1,4 +1,4 @@
-# AI News Intelligence Platform
+# AI News Intelligence 
 
 A full-stack NLP app for news articles. You give it articles (a CSV file, the BBC News dataset, or live RSS feeds) and it cleans the text, finds people, places and organisations, scores sentiment, sorts each article into a category, groups articles into topics, writes a short summary and makes everything searchable. The results are shown in a React dashboard backed by a FastAPI server.
 
