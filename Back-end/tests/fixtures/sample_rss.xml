@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title><![CDATA[Example Daily - Sport]]></title>
+    <link>https://news.example.com/sport</link>
+    <item>
+      <title><![CDATA[Rovers win the cup final after a late penalty]]></title>
+      <description><![CDATA[<p>The striker scored in the last minute as Rovers beat City 2-1 to lift the trophy.</p>]]></description>
+      <link>https://news.example.com/sport/cup-final?at_medium=RSS&amp;at_campaign=rss</link>
+      <pubDate>Sat, 05 Dec 2026 18:30:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Central bank holds interest rates steady</title>
+      <description>Shares rose after the bank kept rates unchanged and said inflation was easing.</description>
+      <link>https://news.example.com/business/rates</link>
+      <pubDate>Fri, 04 Dec 2026 09:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title></title>
+      <description>An item with no title is skipped.</description>
+    </item>
+  </channel>
+</rss>
