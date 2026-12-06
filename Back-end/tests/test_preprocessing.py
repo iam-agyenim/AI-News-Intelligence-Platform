@@ -1,4 +1,5 @@
 import pandas as pd
+import pytest
 
 from preprocessing import LoadData, Regex, clean_text, preprocess, remove_stopwords, tokenize
 
@@ -19,5 +20,26 @@ def test_tokenize_and_stopwords():
 
 
 def test_preprocess_lemmatizes():
+    from preprocessing.Lemmatizer import wordnet_available
+
+    if not wordnet_available():
+        pytest.skip("NLTK WordNet data not installed (run scripts/setup_nltk.py)")
     out = preprocess("The companies were announcing policies")
     assert "company" in out["lemmas"] and "announce" in out["lemmas"]
+
+
+def test_lemmatizer_warns_when_wordnet_missing(monkeypatch):
+    from nltk.stem import WordNetLemmatizer
+
+    from preprocessing import Lemmatizer
+
+    def missing(self, *args, **kwargs):
+        raise LookupError("wordnet")
+
+    Lemmatizer._lemmatizer.cache_clear()
+    monkeypatch.setattr(WordNetLemmatizer, "lemmatize", missing)
+    try:
+        with pytest.warns(RuntimeWarning, match="WordNet"):
+            assert Lemmatizer.lemmatize(["companies"]) == ["companies"]
+    finally:
+        Lemmatizer._lemmatizer.cache_clear()

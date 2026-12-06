@@ -18,10 +18,12 @@ from Pipelines.sentiment_pipeline import analyze_sentiment
 from Pipelines.summarization_pipeline import summarize
 from Pipelines.topic_pipeline import discover_topics
 from utils import ingest as ingest_service
+from utils import rss
 from utils.dataset_loader import load_csv
 
 from .schemas import (
-    ArticleIn, ArticleOut, ArticlePage, ClassifyIn, KeywordsIn, PreprocessIn, SearchIn, SummarizeIn, TextIn,
+    ArticleIn, ArticleOut, ArticlePage, ClassifyIn, KeywordsIn, PreprocessIn, RssIn, SearchIn, SummarizeIn,
+    TextIn,
 )
 
 router = APIRouter()
@@ -175,6 +177,20 @@ async def upload_dataset(file: UploadFile = File(...), retrain: bool = True, db:
         raise HTTPException(400, "No articles found in the file")
     result = ingest_service.ingest(db, records, retrain=retrain)
     _invalidate_caches()
+    return result
+
+
+@router.get("/ingest/rss/feeds")
+def rss_feeds():
+    return {"default_feeds": rss.BBC_SECTION_FEEDS}
+
+
+@router.post("/ingest/rss")
+def ingest_rss(body: RssIn, db: Session = Depends(get_db)):
+    """Fetch RSS/Atom feeds and analyze every story not already stored (matched by URL)."""
+    result = rss.ingest_feeds(db, body.urls, body.limit_per_feed)
+    if result["inserted"]:
+        _invalidate_caches()
     return result
 
 

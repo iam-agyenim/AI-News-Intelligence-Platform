@@ -9,7 +9,8 @@ const CATEGORIES = ['business', 'entertainment', 'politics', 'sport', 'tech']
 export default function Upload() {
   const [file, setFile] = useState<File | null>(null)
   const [retrain, setRetrain] = useState(true)
-  const [busy, setBusy] = useState<'csv' | 'one' | null>(null)
+  const [busy, setBusy] = useState<'csv' | 'one' | 'rss' | null>(null)
+  const [feedUrls, setFeedUrls] = useState('')
   const [msg, setMsg] = useState<{ ok: boolean; text: React.ReactNode } | null>(null)
   const [form, setForm] = useState({ title: '', content: '', category: '', source: '' })
 
@@ -20,6 +21,21 @@ export default function Upload() {
       const r = await api.upload(file, retrain)
       setMsg({ ok: true, text: `Imported ${r.inserted} articles${r.trained ? `; classifiers retrained (best: ${r.best_model?.replace('_', ' ')})` : ''}.` })
       setFile(null)
+    } catch (e) { setMsg({ ok: false, text: e instanceof Error ? e.message : String(e) }) } finally { setBusy(null) }
+  }
+
+  const pullRss = async () => {
+    setBusy('rss'); setMsg(null)
+    try {
+      const urls = feedUrls.split(/\s+/).map(u => u.trim()).filter(Boolean)
+      const r = await api.ingestRss(urls.length ? urls : null)
+      const failed = r.feeds.filter(f => f.error)
+      const dupes = r.feeds.reduce((n, f) => n + f.duplicates, 0)
+      setMsg({
+        ok: failed.length < r.feeds.length,
+        text: `Added ${r.inserted} new ${r.inserted === 1 ? 'story' : 'stories'} from ${r.feeds.length - failed.length} feed(s); skipped ${dupes} already stored.`
+          + (failed.length ? ` Failed: ${failed.map(f => f.url).join(', ')}` : ''),
+      })
     } catch (e) { setMsg({ ok: false, text: e instanceof Error ? e.message : String(e) }) } finally { setBusy(null) }
   }
 
@@ -57,6 +73,13 @@ export default function Upload() {
           </Button>
           <pre className="mt-4 overflow-x-auto rounded-lg bg-surface-2 p-3 text-xs text-ink-2">{`title,content,category,date
 "Bank profits rise","Northwind Bank reported…",business,2026-09-01`}</pre>
+        </Card>
+
+        <Card title="Pull live news (RSS)" subtitle="Fetches the latest stories, skips ones already stored, and analyzes the rest. Leave empty for the BBC business, entertainment, politics, sport and tech feeds.">
+          <textarea className={`${inputCls} min-h-24 font-mono text-xs`} placeholder="https://feeds.bbci.co.uk/news/technology/rss.xml (one feed URL per line, optional)" value={feedUrls} onChange={e => setFeedUrls(e.target.value)} aria-label="Feed URLs" />
+          <Button className="mt-4 w-full" disabled={busy !== null} onClick={pullRss}>
+            {busy === 'rss' ? 'Fetching & analyzing…' : 'Fetch latest stories'}
+          </Button>
         </Card>
 
         <Card title="Add a single article">

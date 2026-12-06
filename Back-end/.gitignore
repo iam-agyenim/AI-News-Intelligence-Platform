@@ -6,3 +6,4 @@ trained_models/*.joblib
 trained_models/metrics.json
 datasets/bbc/
 .pytest_cache/
+datasets/financial_phrasebank/

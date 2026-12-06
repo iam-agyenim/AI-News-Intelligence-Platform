@@ -101,6 +101,11 @@ function qs(params: Record<string, string | number | undefined | null>) {
   return str ? `?${str}` : ''
 }
 
+export interface RssResult {
+  inserted: number
+  feeds: { url: string; fetched: number; new: number; duplicates: number; error: string | null }[]
+}
+
 export const api = {
   health: () => request<Health>('/health'),
   trends: (top_n = 10) => request<Trends>(`/trends${qs({ top_n })}`),
@@ -115,6 +120,8 @@ export const api = {
     return request<{ inserted: number; trained: boolean; best_model: string | null }>(
       `/upload${qs({ retrain: String(retrain) })}`, { method: 'POST', body: fd })
   },
+  ingestRss: (urls: string[] | null, limit_per_feed = 20) =>
+    post<RssResult>('/ingest/rss', { urls, limit_per_feed }),
   analyze: (text: string) => post<Analysis>('/analyze', { text }),
   classifyAll: (text: string) => post<{ results: Classification[] }>('/classify', { text, compare: true }),
   search: (query: string, top_k = 10) =>

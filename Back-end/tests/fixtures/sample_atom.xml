@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Example Tech Blog</title>
+  <entry>
+    <title>New smartphone chip doubles battery life</title>
+    <link rel="alternate" href="https://tech.example.org/posts/chip"/>
+    <updated>2026-12-03T12:00:00Z</updated>
+    <summary type="html">&lt;b&gt;Engineers&lt;/b&gt; say the processor uses half the power of last year's model.</summary>
+  </entry>
+</feed>

@@ -32,6 +32,11 @@ class SearchIn(BaseModel):
     top_k: int = Field(10, ge=1, le=50)
 
 
+class RssIn(BaseModel):
+    urls: list[str] | None = Field(None, max_length=20, description="Feed URLs; defaults to the BBC section feeds")
+    limit_per_feed: int = Field(20, ge=1, le=100)
+
+
 class ArticleIn(BaseModel):
     title: str = Field(..., min_length=1, max_length=500)
     content: str = Field(..., min_length=1)

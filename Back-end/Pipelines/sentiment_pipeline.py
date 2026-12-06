@@ -44,15 +44,23 @@ def vader_sentiment(text: str) -> dict:
     }
 
 
+TRANSFORMER_NEUTRAL_BELOW = 0.75
+
+
+def transformer_result(raw_label: str, confidence: float) -> dict:
+    """Turn an SST-2 prediction (POSITIVE/NEGATIVE + confidence) into the app's 3-way label."""
+    signed = confidence if raw_label.upper().startswith("POS") else -confidence
+    # SST-2 has no neutral class; treat low-confidence predictions as neutral
+    label = "neutral" if confidence < TRANSFORMER_NEUTRAL_BELOW else _label(signed)
+    return {"model": "Transformer", "score": round(signed, 4), "label": label, "raw_label": raw_label}
+
+
 def transformer_sentiment(text: str) -> dict | None:
     if not transformers_available():
         return None
     clf = get_hf_pipeline("sentiment-analysis", config.TRANSFORMER_SENTIMENT_MODEL)
     out = clf(text[:2000], truncation=True)[0]
-    signed = out["score"] if out["label"].upper().startswith("POS") else -out["score"]
-    # SST-2 has no neutral class; treat low-confidence predictions as neutral
-    label = "neutral" if out["score"] < 0.75 else _label(signed)
-    return {"model": "Transformer", "score": round(signed, 4), "label": label, "raw_label": out["label"]}
+    return transformer_result(out["label"], out["score"])
 
 
 def analyze_sentiment(text: str) -> dict:
